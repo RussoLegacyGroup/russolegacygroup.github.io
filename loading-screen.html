@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Russo Legacy Group – Customer Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #070706;
+    --gold: #c9a24a;
+    --gold-hi: #f1d58a;
+    --gold-lo: #8a6a24;
+    --bronze: #7a4f1a;
+    --silver: #c9c9c7;
+    --platinum: #d6dade;
+    --silver-dim: #8d8c88;
+    --gold-gradient: linear-gradient(90deg, var(--gold-lo), var(--gold-hi) 45%, var(--silver) 70%, var(--gold) 100%);
+    --medallion: 196px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--silver);
+    font-family: "Cinzel", "Trajan Pro", Georgia, serif;
+    overflow: hidden;
+  }
+
+  /* ───────── Ambience: all of it sits behind the content ───────── */
+  .ambience { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+  /* Slow-drifting pools of coloured light: warm gold, deep bronze, cool platinum. */
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+  .glow.gold     { width: 60vmax; height: 60vmax; left: -18vmax; top: -22vmax;
+                   background: radial-gradient(circle, rgba(201,162,74,.22), transparent 65%);
+                   animation: drift-a 26s ease-in-out infinite alternate; }
+  .glow.bronze   { width: 70vmax; height: 70vmax; right: -26vmax; bottom: -30vmax;
+                   background: radial-gradient(circle, rgba(122,79,26,.30), transparent 65%);
+                   animation: drift-b 32s ease-in-out infinite alternate; }
+  .glow.platinum { width: 46vmax; height: 46vmax; right: -10vmax; top: -16vmax;
+                   background: radial-gradient(circle, rgba(214,218,222,.08), transparent 65%);
+                   animation: drift-c 38s ease-in-out infinite alternate; }
+  /* Warm light pooled directly under the logo, so the centre feels lit. */
+  .glow.center   { width: 640px; height: 640px; left: 50%; top: 44%; margin: -320px 0 0 -320px;
+                   background: radial-gradient(circle, rgba(201,162,74,.12), transparent 62%);
+                   filter: blur(40px); animation: breathe 5.6s ease-in-out infinite; }
+
+  /* Gold marble veining, echoing the logo's backdrop. */
+  .veins { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+  .veins .base  { fill: none; stroke: url(#veinGrad); stroke-width: 1.1; opacity: .35; }
+  .veins .fine  { fill: none; stroke: url(#veinGrad); stroke-width: .6;  opacity: .22; }
+  /* A spark of light that travels along a few of the veins. */
+  .veins .spark { fill: none; stroke: var(--gold-hi); stroke-width: 1.6; stroke-linecap: round;
+                  stroke-dasharray: 60 1400; filter: url(#veinGlow); opacity: .8;
+                  animation: travel 9s linear infinite; }
+  .veins .spark.s2 { animation-duration: 12s; animation-delay: -4s; }
+  .veins .spark.s3 { animation-duration: 15s; animation-delay: -9s; }
+
+  /* Gold dust drifting upward. */
+  .dust i { position: absolute; bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%;
+            left: var(--x); background: var(--gold-hi); box-shadow: 0 0 6px var(--gold);
+            opacity: 0; animation: rise var(--d) linear var(--delay) infinite; }
+
+  .vignette { position: absolute; inset: 0;
+              background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0,0,0,.75) 100%); }
+
+  /* ───────── Foreground ───────── */
+  .bar { position: relative; z-index: 2; height: 3px; background: var(--gold-gradient); }
+
+  .stage {
+    position: relative; z-index: 1;
+    min-height: calc(100vh - 3px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 22px; padding: 0 16px;
+  }
+
+  /* Every layer shares one grid cell, so all of them share one exact centre. */
+  .loader { width: 340px; height: 340px; display: grid; place-items: center; margin-bottom: -40px; }
+  .loader > * { grid-area: 1 / 1; }
+
+  .bloom {
+    width: calc(var(--medallion) + 40px); height: calc(var(--medallion) + 40px); border-radius: 50%;
+    background: radial-gradient(circle, var(--gold-hi) 0%, var(--gold) 45%, transparent 72%);
+    filter: blur(32px);
+    animation: bloom 2.8s ease-in-out infinite;
+  }
+  .ring {
+    width: var(--medallion); height: var(--medallion); border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 0 14px rgba(201,162,74,.4), inset 0 0 10px rgba(201,162,74,.25);
+    animation: ring 2.8s ease-out infinite;
+  }
+  .ring.two { animation-delay: 1.4s; }
+
+  /* The logo, centred in a circular medallion with a brushed gold rim. */
+  .medallion {
+    position: relative; width: var(--medallion); height: var(--medallion); border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(from 210deg, var(--gold-lo), var(--gold-hi), var(--silver), var(--gold), var(--gold-lo), var(--gold-hi), var(--gold-lo));
+    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 10px 40px rgba(0,0,0,.7), 0 0 30px rgba(201,162,74,.25);
+    animation: flash 2.8s ease-in-out infinite;
+  }
+  .face {
+    position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+    isolation: isolate; background: #080807;
+    box-shadow: inset 0 0 24px rgba(0,0,0,.9);
+  }
+  .face img { width: 100%; height: 100%; display: block; transform: scale(1.14); }
+  .face::before { /* inner shading so the face reads as recessed */
+    content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  /* Metallic glint sweeping across the letters. */
+  .face::after {
+    content: ""; position: absolute; inset: -20%; z-index: 2;
+    background: linear-gradient(105deg, transparent 38%, rgba(255,246,220,.95) 50%, transparent 62%);
+    mix-blend-mode: overlay;
+    transform: translateX(-120%);
+    animation: glint 2.8s ease-in-out infinite;
+  }
+
+  .wordmark { text-align: center; }
+  .wordmark h1 {
+    font-weight: 600; font-size: 30px; letter-spacing: .32em; padding-left: .32em;
+    background: linear-gradient(180deg, #f4f4f2, #9d9c98 55%, #e6e5e1);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .wordmark .sub {
+    display: flex; align-items: center; gap: 14px; justify-content: center;
+    margin-top: 6px; font-size: 13px; letter-spacing: .38em; padding-left: .38em;
+    color: var(--gold);
+  }
+  .wordmark .sub::before, .wordmark .sub::after {
+    content: ""; width: 44px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .wordmark .sub::after { transform: scaleX(-1); }
+
+  .label {
+    font-size: 12px; letter-spacing: .3em; padding-left: .3em;
+    color: var(--silver-dim); text-transform: uppercase;
+    animation: label 2.8s ease-in-out infinite;
+  }
+
+  @keyframes bloom   { 0%,100% { transform: scale(.92); opacity: .16 } 50% { transform: scale(1.1); opacity: .42 } }
+  @keyframes ring    { 0% { transform: scale(1); opacity: .7 } 70% { opacity: 0 } 100% { transform: scale(1.7); opacity: 0 } }
+  @keyframes flash   { 0%,100% { filter: brightness(.94) } 50% { filter: brightness(1.12) } }
+  @keyframes glint   { 0%,30% { transform: translateX(-120%) } 62%,100% { transform: translateX(120%) } }
+  @keyframes label   { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+  @keyframes breathe { 0%,100% { opacity: .7; transform: scale(.96) } 50% { opacity: 1; transform: scale(1.04) } }
+  @keyframes drift-a { to { transform: translate(14vmax, 10vmax) scale(1.1) } }
+  @keyframes drift-b { to { transform: translate(-12vmax, -8vmax) scale(1.08) } }
+  @keyframes drift-c { to { transform: translate(-10vmax, 12vmax) scale(.92) } }
+  @keyframes travel  { from { stroke-dashoffset: 1460 } to { stroke-dashoffset: 0 } }
+  @keyframes rise    { 0% { transform: translateY(0); opacity: 0 } 12% { opacity: var(--o) }
+                       85% { opacity: var(--o) } 100% { transform: translateY(-105vh) translateX(var(--sway)); opacity: 0 } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+    .bloom { opacity: .3 } .ring { opacity: .25 } .face::after, .dust, .veins .spark { display: none }
+  }
+  @media (max-width: 400px) {
+    :root { --medallion: 168px; }
+    .wordmark h1 { font-size: 24px }
+    .loader { width: 290px; height: 290px }
+  }
+</style>
+</head>
+<body>
+  <div class="ambience" aria-hidden="true">
+    <div class="glow gold"></div>
+    <div class="glow bronze"></div>
+    <div class="glow platinum"></div>
+    <div class="glow center"></div>
+
+    <svg class="veins" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="veinGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#8a6a24"/>
+          <stop offset=".5" stop-color="#e0bf6e"/>
+          <stop offset="1" stop-color="#7a4f1a"/>
+        </linearGradient>
+        <filter id="veinGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path id="v1" class="base" d="M-40 140 C 120 180, 210 90, 330 160 S 520 330, 610 250 S 760 60, 900 120"/>
+      <path id="v2" class="base" d="M1640 220 C 1500 260, 1420 180, 1300 260 S 1150 470, 1240 560 S 1420 700, 1380 860 S 1300 1000, 1340 1060"/>
+      <path id="v3" class="base" d="M-30 760 C 90 700, 180 820, 300 780 S 470 640, 560 720 S 640 900, 780 1040"/>
+      <path class="fine" d="M330 160 C 360 240, 300 300, 340 380 S 420 470, 380 560"/>
+      <path class="fine" d="M1300 260 C 1250 200, 1180 210, 1120 140 S 1060 40, 1000 -20"/>
+      <path class="fine" d="M560 720 C 600 660, 690 670, 720 600"/>
+      <path class="fine" d="M1240 560 C 1180 600, 1120 590, 1060 650 S 1010 760, 940 780"/>
+      <path class="fine" d="M90 420 C 160 460, 150 540, 220 580 S 330 600, 360 680"/>
+      <path class="fine" d="M1500 940 C 1440 880, 1460 820, 1400 780"/>
+      <path class="spark"    d="M-40 140 C 120 180, 210 90, 330 160 S 520 330, 610 250 S 760 60, 900 120"/>
+      <path class="spark s2" d="M1640 220 C 1500 260, 1420 180, 1300 260 S 1150 470, 1240 560 S 1420 700, 1380 860 S 1300 1000, 1340 1060"/>
+      <path class="spark s3" d="M-30 760 C 90 700, 180 820, 300 780 S 470 640, 560 720 S 640 900, 780 1040"/>
+    </svg>
+
+    <div class="dust" id="dust"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <div class="bar"></div>
+  <main class="stage" role="status" aria-live="polite">
+    <div class="loader" aria-hidden="true">
+      <div class="bloom"></div>
+      <div class="ring"></div>
+      <div class="ring two"></div>
+      <div class="medallion"><div class="face"><img src="images/rl-medallion.jpg" alt=""></div></div>
+    </div>
+    <div class="wordmark">
+      <h1>RUSSO</h1>
+      <div class="sub">LEGACY GROUP</div>
+    </div>
+    <p class="label">Building a stronger tomorrow</p>
+  </main>
+
+  <script>
+    // Scatter a handful of gold dust motes with varied size, speed and sway.
+    (function () {
+      var host = document.getElementById("dust"), n = 22;
+      for (var i = 0; i < n; i++) {
+        var el = document.createElement("i"), r = Math.random;
+        el.style.setProperty("--x", (r() * 100).toFixed(1) + "%");
+        el.style.setProperty("--s", (1 + r() * 2.2).toFixed(1) + "px");
+        el.style.setProperty("--d", (14 + r() * 16).toFixed(1) + "s");
+        el.style.setProperty("--delay", (-r() * 30).toFixed(1) + "s");
+        el.style.setProperty("--o", (.25 + r() * .5).toFixed(2));
+        el.style.setProperty("--sway", ((r() - .5) * 120).toFixed(0) + "px");
+        host.appendChild(el);
+      }
+    })();
+  </script>
+</body>
+</html>
