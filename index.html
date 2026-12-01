@@ -90,10 +90,10 @@
 
   /* ── Top bar + header ── */
   .topbar { border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); background: #050504; }
-  .topbar .wrap { display: flex; justify-content: space-between; align-items: center; height: 38px; gap: 16px; }
+  .topbar .wrap { display: flex; justify-content: center; align-items: center; height: 38px; gap: 16px; }
   .topbar a:hover { color: var(--gold-hi); }
   .topbar .tag { font-family: var(--serif); letter-spacing: .24em; font-size: 11px; color: var(--silver-dim); }
-  @media (max-width: 700px) { .topbar .tag { display: none; } }
+  @media (max-width: 700px) { .topbar { display: none; } }
 
   header.site { position: sticky; top: 0; z-index: 50; background: rgba(7,7,6,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
   header.site .wrap { display: flex; align-items: center; justify-content: space-between; height: 82px; gap: 24px; }
@@ -405,9 +405,7 @@
 
 <div class="topbar">
   <div class="wrap">
-    <span><a href="tel:+16784396020">☎&nbsp; Office 678-439-6020</a> &nbsp;·&nbsp; <a href="tel:+19123064864">Cell 912-306-4864</a></span>
     <span class="tag">FINANCE &nbsp;|&nbsp; OPPORTUNITY &nbsp;|&nbsp; GENERATIONS</span>
-    <a href="mailto:contact@russolegacygroup.com">contact@russolegacygroup.com</a>
   </div>
 </div>
 
